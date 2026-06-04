@@ -1,0 +1,38 @@
+---
+import { localePath, getLocalizedCategory } from '@/lib/i18n';
+import type { CategoryRecord, Locale } from '@/lib/data';
+
+const { category, locale, featured = false } = Astro.props as {
+  category: CategoryRecord;
+  locale: Locale;
+  featured?: boolean;
+};
+const localized = getLocalizedCategory(category.id, locale);
+const searchKeywords = [
+  category.id,
+  category.slug,
+  localized.name,
+  localized.description,
+  ...Object.values(category.locales).flatMap((entry) => [entry.name, entry.description]),
+].join(' ');
+---
+
+<a
+  class:list={['category-card', featured && 'featured']}
+  href={localePath(locale, `categories/${category.slug}`)}
+  data-search-item
+  data-kind="category"
+  data-search-keywords={searchKeywords}
+  data-title={localized.name}
+  data-subtitle={localized.description}
+  data-tags={category.id}
+  data-reveal
+>
+  <div class="category-icon" aria-hidden="true">{category.icon}</div>
+  <h3>{localized.name}</h3>
+  <p>{localized.description}</p>
+  <div class="category-meta">
+    <span class="meta">~ {category.countHint} sites</span>
+    <span class="badge">{locale.toUpperCase()}</span>
+  </div>
+</a>

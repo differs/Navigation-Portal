@@ -1,0 +1,30 @@
+---
+import Layout from '@/components/Layout.astro';
+import SiteCard from '@/components/SiteCard.astro';
+import { localeMeta, sites } from '@/lib/data';
+import { resolveLocale } from '@/lib/i18n';
+
+const locale = resolveLocale(Astro.params.locale);
+const meta = localeMeta[locale];
+
+export function getStaticPaths() {
+  return ['en', 'es', 'ja', 'fr'].map((locale) => ({ params: { locale } }));
+}
+---
+
+<Layout locale={locale} title={`Recent - ${meta.title}`} description="Your recent visits" canonicalPath="recent" noIndex={true}>
+  <section class="page-title-wrap" data-reveal>
+    <div class="eyebrow">Recent</div>
+    <h1 class="page-title">Recently visited</h1>
+    <p class="page-subtitle">Recent visits are stored locally and sorted by your click history.</p>
+  </section>
+  <section class="section">
+    <div class="grid" data-recent-list>
+      {sites.map((site) => <SiteCard site={site} locale={locale} />)}
+    </div>
+    <div class="empty-state" data-recent-empty hidden>
+      <p>No recent visits yet.</p>
+      <p>Open any site card to build your recent list.</p>
+    </div>
+  </section>
+</Layout>

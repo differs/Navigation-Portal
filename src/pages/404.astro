@@ -1,0 +1,19 @@
+---
+import Layout from '@/components/Layout.astro';
+import { localeMeta } from '@/lib/data';
+---
+
+<Layout locale="en" title={`404 - ${localeMeta.en.title}`} description="Page not found" canonicalPath="404" noIndex={true}>
+  <section class="hero" data-reveal>
+    <div class="hero-copy">
+      <div class="eyebrow">404</div>
+      <h1>Page not found</h1>
+      <p>The page may have moved or never existed.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="/en/">Enter English portal</a>
+        <a class="button" href="/">Language selector</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+

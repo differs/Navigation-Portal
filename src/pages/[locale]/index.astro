@@ -1,0 +1,145 @@
+---
+import Layout from '@/components/Layout.astro';
+import CategoryCard from '@/components/CategoryCard.astro';
+import SiteCard from '@/components/SiteCard.astro';
+import TopicCard from '@/components/TopicCard.astro';
+import { categories, localeMeta, sites, topics } from '@/lib/data';
+import { featuredSites, newSites } from '@/lib/search';
+import { localePath, resolveLocale } from '@/lib/i18n';
+
+export function getStaticPaths() {
+  return ['en', 'es', 'ja', 'fr'].map((locale) => ({ params: { locale } }));
+}
+
+const locale = resolveLocale(Astro.params.locale);
+const meta = localeMeta[locale];
+const featured = featuredSites(locale, 6);
+const newArrivals = newSites(locale, 4);
+---
+
+<Layout locale={locale} title={meta.title} description={meta.description} canonicalPath="">
+  <section class="hero" data-reveal>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow">Global · English first · Multilingual ready</div>
+        <h1>{meta.hero}</h1>
+        <p>{meta.intro}</p>
+        <div class="hero-actions">
+          <a class="button primary" href={localePath(locale, 'categories/ai-tools')}>{meta.ctaPrimary}</a>
+          <a class="button" href={localePath(locale, 'topics/best-ai-writing-tools')}>{meta.ctaSecondary}</a>
+        </div>
+      </div>
+
+      <aside class="hero-aside">
+        <div class="stat-board">
+          <div class="stat-grid">
+            <div class="stat"><strong>{meta.statA}</strong><span>{meta.statB}</span></div>
+            <div class="stat"><strong>{meta.statC}</strong><span>{meta.statD}</span></div>
+            <div class="stat"><strong>100+</strong><span>curated entries</span></div>
+            <div class="stat"><strong>SEO</strong><span>ready</span></div>
+          </div>
+        </div>
+        <div class="info-card">
+          <h3>What you get</h3>
+          <p>Search, browse by category, save favorites locally, and move between languages without losing your place.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="search-panel" data-reveal>
+    <form class="search-row" data-search-form>
+      <input class="search-input" data-search-input type="search" placeholder={meta.searchPlaceholder} aria-label="Search navigation portal" />
+      <button class="button primary" type="submit">Search</button>
+    </form>
+    <div class="search-help">
+      <span>Try: ChatGPT, design resources, or privacy tools</span>
+      <div class="chip-group">
+        <button class="chip active" type="button" data-search-scope="all">All</button>
+        <button class="chip" type="button" data-search-scope="sites">Sites</button>
+        <button class="chip" type="button" data-search-scope="categories">Categories</button>
+        <button class="chip" type="button" data-search-scope="topics">Topics</button>
+      </div>
+    </div>
+    <p class="note">Search supports English, Spanish, Japanese, and French aliases.</p>
+    <div class="sr-only" data-search-results aria-live="polite"></div>
+  </section>
+
+  <section class="section" data-reveal>
+    <div class="section-head">
+      <div>
+        <h2>Categories</h2>
+        <p>Top-level categories are shared across languages and translated for each locale.</p>
+      </div>
+      <a class="nav-link" href={localePath(locale, 'categories/ai-tools')}>Browse all</a>
+    </div>
+    <div class="grid">
+      {categories.slice(0, 12).map((category, index) => (
+        <CategoryCard category={category} locale={locale} featured={index < 4} />
+      ))}
+    </div>
+  </section>
+
+  <section class="section" data-reveal>
+    <div class="section-head">
+      <div>
+        <h2>Editor's picks</h2>
+        <p>Fast access to high-value tools across the four launch languages.</p>
+      </div>
+      <span class="badge good">curated</span>
+    </div>
+    <div class="grid">
+      {featured.map((site) => {
+        const entry = sites.find((item) => item.id === site.id)!;
+        return <SiteCard site={entry} locale={locale} />;
+      })}
+    </div>
+  </section>
+
+  <section class="section" data-reveal>
+    <div class="section-head">
+      <div>
+        <h2>Topics</h2>
+        <p>Opinionated collections that make discovery faster for international users.</p>
+      </div>
+      <a class="nav-link" href={localePath(locale, 'topics/best-ai-writing-tools')}>View topic hub</a>
+    </div>
+    <div class="grid topics-grid">
+      {topics.map((topic) => (
+        <TopicCard topic={topic} locale={locale} />
+      ))}
+    </div>
+  </section>
+
+  <section class="section" data-reveal>
+    <div class="section-head">
+      <div>
+        <h2>New arrivals</h2>
+        <p>Recently updated or added tools worth checking first.</p>
+      </div>
+      <span class="badge">fresh</span>
+    </div>
+    <div class="grid">
+      {newArrivals.map((site) => {
+        const entry = sites.find((item) => item.id === site.id)!;
+        return <SiteCard site={entry} locale={locale} />;
+      })}
+    </div>
+  </section>
+
+  <section class="section" data-reveal>
+    <div class="section-head">
+      <div>
+        <h2>Why this portal works</h2>
+        <p>Built for multilingual search, fast category browsing, and local-first favorites.</p>
+      </div>
+    </div>
+    <div class="info-card">
+      <ul>
+        <li>English default with explicit four-language launch coverage.</li>
+        <li>Category and site data are structured for SEO and future CMS migration.</li>
+        <li>Favorites and recent visits are stored locally so the site feels personal without requiring an account.</li>
+      </ul>
+    </div>
+  </section>
+</Layout>

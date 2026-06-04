@@ -1,0 +1,66 @@
+---
+import Layout from '@/components/Layout.astro';
+import CategoryCard from '@/components/CategoryCard.astro';
+import SiteCard from '@/components/SiteCard.astro';
+import TopicCard from '@/components/TopicCard.astro';
+import { categories, localeMeta, sites, topics } from '@/lib/data';
+import { searchContent } from '@/lib/search';
+import { localePath, resolveLocale } from '@/lib/i18n';
+
+export function getStaticPaths() {
+  return ['en', 'es', 'ja', 'fr'].map((locale) => ({ params: { locale } }));
+}
+
+const locale = resolveLocale(Astro.params.locale);
+const meta = localeMeta[locale];
+const query = String(Astro.url.searchParams.get('q') ?? '');
+const scope = String(Astro.url.searchParams.get('scope') ?? 'all') as 'all' | 'sites' | 'categories' | 'topics';
+const results = query ? searchContent(query, locale, scope) : [];
+---
+
+<Layout locale={locale} title={`Search - ${meta.title}`} description={`Search results for ${query || 'navigation portal'}`} canonicalPath="search" noIndex={true}>
+  <section class="page-title-wrap" data-reveal>
+    <div class="eyebrow">Search results</div>
+    <h1 class="page-title">{query ? `Results for "${query}"` : 'Search the portal'}</h1>
+    <p class="page-subtitle">Search across sites, categories, and topics using multilingual keywords and aliases.</p>
+  </section>
+
+  <section class="filter-bar" data-reveal>
+    <form class="search-row" action={localePath(locale, 'search')} method="get">
+      <input class="search-input" name="q" value={query} placeholder={meta.searchPlaceholder} />
+      <input type="hidden" name="scope" value={scope} />
+      <button class="button primary" type="submit">Search</button>
+    </form>
+    <div class="filter-row">
+      <span class="filter-label">Scope</span>
+      <a class:list={['chip', scope === 'all' && 'active']} href={`${localePath(locale, 'search')}?q=${encodeURIComponent(query)}&scope=all`}>All</a>
+      <a class:list={['chip', scope === 'sites' && 'active']} href={`${localePath(locale, 'search')}?q=${encodeURIComponent(query)}&scope=sites`}>Sites</a>
+      <a class:list={['chip', scope === 'categories' && 'active']} href={`${localePath(locale, 'search')}?q=${encodeURIComponent(query)}&scope=categories`}>Categories</a>
+      <a class:list={['chip', scope === 'topics' && 'active']} href={`${localePath(locale, 'search')}?q=${encodeURIComponent(query)}&scope=topics`}>Topics</a>
+    </div>
+  </section>
+
+  <section class="section" data-reveal>
+    {results.length ? (
+      <div class="grid">
+        {results.map((result) => {
+          if (result.kind === 'site') {
+            const site = sites.find((entry) => entry.id === result.id)!;
+            return <SiteCard site={site} locale={locale} />;
+          }
+          if (result.kind === 'category') {
+            const category = categories.find((entry) => entry.id === result.id)!;
+            return <CategoryCard category={category} locale={locale} />;
+          }
+          const topic = topics.find((entry) => entry.id === result.id)!;
+          return <TopicCard topic={topic} locale={locale} />;
+        })}
+      </div>
+    ) : (
+      <div class="empty-state">
+        <p>No results found.</p>
+        <p>Try a category name, a brand name, or another supported language.</p>
+      </div>
+    )}
+  </section>
+</Layout>

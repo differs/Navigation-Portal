@@ -1,0 +1,78 @@
+---
+import Layout from '@/components/Layout.astro';
+import SiteCard from '@/components/SiteCard.astro';
+import { categories, sites } from '@/lib/data';
+import { getSiteBySlug, relatedSites } from '@/lib/search';
+import { getLocalizedCategory, getLocalizedSite, resolveLocale } from '@/lib/i18n';
+
+export function getStaticPaths() {
+  return sites.flatMap((site) =>
+    ['en', 'es', 'ja', 'fr'].map((locale) => ({
+      params: { locale, slug: site.slug },
+    })),
+  );
+}
+
+const locale = resolveLocale(Astro.params.locale);
+const site = getSiteBySlug(Astro.params.slug!);
+
+if (!site) {
+  return Astro.redirect(`/${locale}/`);
+}
+
+const localized = getLocalizedSite(site.id, locale);
+const category = categories.find((item) => item.id === site.categoryId)!;
+const localizedCategory = getLocalizedCategory(category.id, locale);
+const related = relatedSites(site.id, locale);
+---
+
+<Layout locale={locale} title={`${localized.name} - ${localizedCategory.name} | Global Navigation Portal`} description={localized.description} canonicalPath={`sites/${site.slug}`}>
+  <section class="page-title-wrap" data-reveal>
+    <div class="eyebrow">{localizedCategory.name}</div>
+    <h1 class="page-title">{localized.name}</h1>
+    <p class="page-subtitle">{localized.description}</p>
+  </section>
+
+  <section class="layout-two-col" data-reveal>
+    <article class="info-card">
+      <h2>Overview</h2>
+      <p>{localized.why}</p>
+      <ul>
+        <li>Pricing: {site.pricing}</li>
+        <li>Supported languages: {site.supportedLanguages.join(', ')}</li>
+        <li>Supported regions: {site.supportedRegions.join(', ')}</li>
+        <li>Tags: {site.tags.join(', ')}</li>
+      </ul>
+      <div class="hero-actions">
+        <a class="button primary" href={site.url} target="_blank" rel="noreferrer">Open site</a>
+        <button class="button" type="button" data-favorite-button data-site-id={site.id}>Save</button>
+      </div>
+    </article>
+
+    <aside class="stack">
+      <div class="legal-card">
+        <h3>What to expect</h3>
+        <p>The site is listed because it is useful for global users and fits the portal's quality bar.</p>
+      </div>
+      <div class="legal-card">
+        <h3>Category</h3>
+        <p>{localizedCategory.name}</p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="section" data-reveal>
+    <div class="section-head">
+      <div>
+        <h2>Related sites</h2>
+        <p>Alternatives from the same category, ranked by quality and popularity.</p>
+      </div>
+    </div>
+    <div class="grid">
+      {related.map((item) => {
+        const entry = sites.find((siteRecord) => siteRecord.id === item.id)!;
+        return <SiteCard site={entry} locale={locale} related={true} />;
+      })}
+    </div>
+  </section>
+</Layout>

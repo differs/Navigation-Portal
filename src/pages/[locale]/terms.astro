@@ -1,0 +1,20 @@
+---
+import Layout from '@/components/Layout.astro';
+import { localeMeta } from '@/lib/data';
+import { resolveLocale } from '@/lib/i18n';
+
+const locale = resolveLocale(Astro.params.locale);
+const meta = localeMeta[locale];
+
+export function getStaticPaths() {
+  return ['en', 'es', 'ja', 'fr'].map((locale) => ({ params: { locale } }));
+}
+---
+
+<Layout locale={locale} title={`Terms - ${meta.title}`} description="Terms of use" canonicalPath="terms">
+  <section class="page-title-wrap" data-reveal>
+    <div class="eyebrow">Terms</div>
+    <h1 class="page-title">Terms of use</h1>
+    <p class="page-subtitle">Use this site as a navigation tool only. External sites have their own policies and terms.</p>
+  </section>
+</Layout>

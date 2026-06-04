@@ -1,0 +1,68 @@
+---
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import '@/styles/global.css';
+import { type Locale } from '@/lib/data';
+import { buildAlternates, getLocaleMeta, localePath } from '@/lib/i18n';
+
+const { locale, title, description, path = '', canonicalPath = '' } = Astro.props as {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  path?: string;
+  canonicalPath?: string;
+  noIndex?: boolean;
+};
+
+const meta = getLocaleMeta(locale);
+const pageTitle = title ?? meta.title;
+const pageDescription = description ?? meta.description;
+const alternates = buildAlternates((item) => localePath(item, canonicalPath), Astro.site);
+const canonicalBase = Astro.site ?? new URL('http://localhost:4321');
+const canonical = new URL(localePath(locale, canonicalPath), canonicalBase).toString();
+const pathname = Astro.url.pathname;
+const strippedPath = pathname.replace(/^\/(?:en|es|ja|fr)(?=\/|$)/, '');
+const resolvedPath = path || (strippedPath === '/' ? '' : strippedPath.replace(/^\/+|\/+$/g, ''));
+---
+
+<!doctype html>
+<html lang={locale} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    {Astro.props.noIndex ? <meta name="robots" content="noindex,follow" /> : null}
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((alternate) => (
+      <link
+        rel="alternate"
+        hreflang={alternate.locale}
+        href={alternate.href}
+      />
+    ))}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={locale} />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#0f172a" />
+  </head>
+  <body>
+    <div class="page">
+      <div class="shell">
+        <Header locale={locale} path={resolvedPath} />
+        <main>
+          <slot />
+        </main>
+        <Footer locale={locale} />
+      </div>
+    </div>
+    <script type="module" is:inline>
+      import { initNavigationPortal } from '/src/scripts/navigation-portal.ts';
+      initNavigationPortal();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+---
+import Layout from '@/components/Layout.astro';
+import { localeMeta } from '@/lib/data';
+import { resolveLocale } from '@/lib/i18n';
+
+const locale = resolveLocale(Astro.params.locale);
+const meta = localeMeta[locale];
+
+export function getStaticPaths() {
+  return ['en', 'es', 'ja', 'fr'].map((locale) => ({ params: { locale } }));
+}
+---
+
+<Layout locale={locale} title={`Privacy - ${meta.title}`} description="Privacy policy" canonicalPath="privacy">
+  <section class="page-title-wrap" data-reveal>
+    <div class="eyebrow">Privacy</div>
+    <h1 class="page-title">Privacy policy</h1>
+    <p class="page-subtitle">This MVP stores favorites and recent visits locally in your browser. No account is required.</p>
+  </section>
+</Layout>

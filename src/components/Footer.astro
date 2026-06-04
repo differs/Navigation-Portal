@@ -1,0 +1,16 @@
+---
+import { localePath } from '@/lib/i18n';
+import type { Locale } from '@/lib/data';
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<footer class="footer">
+  <div>© 2026 Global Navigation Portal</div>
+  <div class="footer-links">
+    <a href={localePath(locale, 'about')}>About</a>
+    <a href={localePath(locale, 'privacy')}>Privacy</a>
+    <a href={localePath(locale, 'terms')}>Terms</a>
+    <a href="/admin">Admin</a>
+  </div>
+</footer>

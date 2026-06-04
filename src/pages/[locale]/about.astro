@@ -1,0 +1,25 @@
+---
+import Layout from '@/components/Layout.astro';
+import { localeMeta } from '@/lib/data';
+import { resolveLocale } from '@/lib/i18n';
+
+const locale = resolveLocale(Astro.params.locale);
+const meta = localeMeta[locale];
+
+export function getStaticPaths() {
+  return ['en', 'es', 'ja', 'fr'].map((locale) => ({ params: { locale } }));
+}
+---
+
+<Layout locale={locale} title={`About - ${meta.title}`} description="About the multilingual navigation portal" canonicalPath="about">
+  <section class="page-title-wrap" data-reveal>
+    <div class="eyebrow">About</div>
+    <h1 class="page-title">About this portal</h1>
+    <p class="page-subtitle">A multilingual navigation site for international users who want fast access to trusted tools, resources, and topics.</p>
+  </section>
+  <section class="section">
+    <div class="info-card">
+      <p>This project focuses on four launch languages, globally understandable categories, and SEO-friendly static pages.</p>
+    </div>
+  </section>
+</Layout>

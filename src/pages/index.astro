@@ -1,0 +1,36 @@
+---
+import Layout from '@/components/Layout.astro';
+import { defaultLocale, localeDisplayNames, localeOrder } from '@/lib/data';
+import { localeHomePath } from '@/lib/i18n';
+---
+
+<Layout locale={defaultLocale} title="Global Navigation Portal" description="Choose your language and enter the multilingual navigation portal." canonicalPath="">
+  <section class="hero" data-reveal>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow">Language selector</div>
+        <h1>Choose your language</h1>
+        <p>This portal is built for international users and launches in English, Spanish, Japanese, and French.</p>
+        <div class="hero-actions">
+          <a class="button primary" href={localeHomePath('en')}>Enter English</a>
+          <a class="button" href={localeHomePath('es')}>Entrar en Español</a>
+        </div>
+      </div>
+      <aside class="hero-aside">
+        <div class="stat-board">
+          <div class="stack">
+            {localeOrder.map((locale) => (
+              <a class="control" href={localeHomePath(locale)} data-locale-switch data-locale={locale}>
+                <span>{localeDisplayNames[locale]}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+        <div class="info-card">
+          <h3>Launch languages</h3>
+          <p>English is the default. Spanish, Japanese, and French are available from the first release.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,41 @@
+---
+import Layout from '@/components/Layout.astro';
+import SiteCard from '@/components/SiteCard.astro';
+import { sites, topics } from '@/lib/data';
+import { getTopicBySlug } from '@/lib/search';
+import { resolveLocale } from '@/lib/i18n';
+
+export function getStaticPaths() {
+  return topics.flatMap((topic) =>
+    ['en', 'es', 'ja', 'fr'].map((locale) => ({
+      params: { locale, slug: topic.slug },
+    })),
+  );
+}
+
+const locale = resolveLocale(Astro.params.locale);
+const topic = getTopicBySlug(Astro.params.slug!);
+
+if (!topic) {
+  return Astro.redirect(`/${locale}/`);
+}
+
+const localized = topic.locales[locale];
+---
+
+<Layout locale={locale} title={`${localized.title} - Global Navigation Portal`} description={localized.summary} canonicalPath={`topics/${topic.slug}`}>
+  <section class="page-title-wrap" data-reveal>
+    <div class="eyebrow">Topic hub</div>
+    <h1 class="page-title">{localized.title}</h1>
+    <p class="page-subtitle">{localized.summary}</p>
+  </section>
+
+  <section class="section" data-reveal>
+    <div class="grid">
+      {topic.siteIds.map((siteId) => {
+        const site = sites.find((item) => item.id === siteId)!;
+        return <SiteCard site={site} locale={locale} />;
+      })}
+    </div>
+  </section>
+</Layout>

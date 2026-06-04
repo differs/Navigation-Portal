@@ -1,0 +1,58 @@
+---
+import Layout from '@/components/Layout.astro';
+import SiteCard from '@/components/SiteCard.astro';
+import { categories, sites } from '@/lib/data';
+import { categorySites } from '@/lib/search';
+import { getCategoryBySlug } from '@/lib/search';
+import { getLocalizedCategory, resolveLocale } from '@/lib/i18n';
+
+export function getStaticPaths() {
+  return categories.flatMap((category) =>
+    ['en', 'es', 'ja', 'fr'].map((locale) => ({
+      params: { locale, slug: category.slug },
+    })),
+  );
+}
+
+const locale = resolveLocale(Astro.params.locale);
+const category = getCategoryBySlug(Astro.params.slug!);
+
+if (!category) {
+  return Astro.redirect(localeHomePath(locale));
+}
+
+const localized = getLocalizedCategory(category.id, locale);
+const results = categorySites(category.id, locale);
+---
+
+<Layout locale={locale} title={`${localized.name} - Global Navigation Portal`} description={localized.description} canonicalPath={`categories/${category.slug}`}>
+  <section class="page-title-wrap" data-reveal>
+    <div class="eyebrow">{category.countHint}+ sites</div>
+    <h1 class="page-title">{localized.name}</h1>
+    <p class="page-subtitle">{localized.description}</p>
+  </section>
+
+  <section class="filter-bar" data-reveal>
+    <div class="filter-row">
+      <span class="filter-label">Sort</span>
+      <button class="control" type="button">Default</button>
+      <button class="control" type="button">Popular</button>
+      <button class="control" type="button">Newest</button>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Filters</span>
+      <span class="badge">All languages</span>
+      <span class="badge">Global access</span>
+      <span class="badge">Free / Paid</span>
+    </div>
+  </section>
+
+  <section class="section" data-reveal>
+    <div class="grid">
+      {results.map((entry) => {
+        const site = sites.find((item) => item.id === entry.id)!;
+        return <SiteCard site={site} locale={locale} />;
+      })}
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,36 @@
+---
+import { localePath } from '@/lib/i18n';
+import type { Locale, TopicRecord } from '@/lib/data';
+
+const { topic, locale } = Astro.props as {
+  topic: TopicRecord;
+  locale: Locale;
+};
+const localized = topic.locales[locale];
+const searchKeywords = [
+  topic.id,
+  topic.slug,
+  localized.title,
+  localized.summary,
+  ...Object.values(topic.locales).flatMap((entry) => [entry.title, entry.summary]),
+].join(' ');
+---
+
+<a
+  class="topic-card"
+  href={localePath(locale, `topics/${topic.slug}`)}
+  data-search-item
+  data-kind="topic"
+  data-search-keywords={searchKeywords}
+  data-title={localized.title}
+  data-subtitle={localized.summary}
+  data-reveal
+>
+  <div class="category-icon" aria-hidden="true">TP</div>
+  <h3>{localized.title}</h3>
+  <p>{localized.summary}</p>
+  <div class="topic-meta">
+    <span class="badge">{topic.siteIds.length} sites</span>
+    <span class="badge">read more</span>
+  </div>
+</a>

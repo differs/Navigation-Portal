@@ -1,0 +1,29 @@
+---
+import Layout from '@/components/Layout.astro';
+import CategoryCard from '@/components/CategoryCard.astro';
+import { categories, localeMeta } from '@/lib/data';
+import { resolveLocale } from '@/lib/i18n';
+
+export function getStaticPaths() {
+  return ['en', 'es', 'ja', 'fr'].map((locale) => ({ params: { locale } }));
+}
+
+const locale = resolveLocale(Astro.params.locale);
+const meta = localeMeta[locale];
+---
+
+<Layout locale={locale} title={`Categories - ${meta.title}`} description="Browse all categories" canonicalPath="categories">
+  <section class="page-title-wrap" data-reveal>
+    <div class="eyebrow">Categories</div>
+    <h1 class="page-title">Browse categories</h1>
+    <p class="page-subtitle">Top-level categories are translated in each language but stay conceptually stable.</p>
+  </section>
+  <section class="section">
+    <div class="grid">
+      {categories.map((category, index) => (
+        <CategoryCard category={category} locale={locale} featured={index < 4} />
+      ))}
+    </div>
+  </section>
+</Layout>
+

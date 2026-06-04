@@ -1,0 +1,38 @@
+---
+import { localeOrder, localeDisplayNames, type Locale } from '@/lib/data';
+import { localeHomePath, localePath } from '@/lib/i18n';
+
+const { locale, path = '' } = Astro.props as { locale: Locale; path?: string };
+---
+
+<header class="topbar">
+  <a class="brand" href={localeHomePath(locale)}>
+    <span class="brand-mark" aria-hidden="true">N</span>
+    <span class="brand-copy">
+      <span class="brand-kicker">Global navigation portal</span>
+      <span class="brand-title">Navigation Portal</span>
+    </span>
+  </a>
+
+  <nav class="topnav" aria-label="Primary">
+    <a class:list={['nav-link', path === '' && 'active']} href={localeHomePath(locale)}>Home</a>
+    <a class:list={['nav-link', path.startsWith('categories') && 'active']} href={localePath(locale, 'categories/ai-tools')}>Categories</a>
+    <a class:list={['nav-link', path.startsWith('topics') && 'active']} href={localePath(locale, 'topics/best-ai-writing-tools')}>Topics</a>
+    <a class:list={['nav-link', path.startsWith('favorites') && 'active']} href={localePath(locale, 'favorites')}>
+      Saved <span data-favorite-count>0</span>
+    </a>
+    <a class:list={['nav-link', path.startsWith('recent') && 'active']} href={localePath(locale, 'recent')}>Recent</a>
+    <a class="nav-link" href={localePath(locale, 'about')}>About</a>
+    {localeOrder.map((item) => (
+      <a
+        class:list={['nav-link', item === locale && 'active']}
+        href={localeHomePath(item)}
+        data-locale-switch
+        data-locale={item}
+        aria-label={`Switch to ${localeDisplayNames[item]}`}
+      >
+        {item.toUpperCase()}
+      </a>
+    ))}
+  </nav>
+</header>

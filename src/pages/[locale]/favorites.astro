@@ -1,0 +1,30 @@
+---
+import Layout from '@/components/Layout.astro';
+import SiteCard from '@/components/SiteCard.astro';
+import { localeMeta, sites } from '@/lib/data';
+import { resolveLocale } from '@/lib/i18n';
+
+const locale = resolveLocale(Astro.params.locale);
+const meta = localeMeta[locale];
+
+export function getStaticPaths() {
+  return ['en', 'es', 'ja', 'fr'].map((locale) => ({ params: { locale } }));
+}
+---
+
+<Layout locale={locale} title={`Favorites - ${meta.title}`} description="Your saved sites" canonicalPath="favorites" noIndex={true}>
+  <section class="page-title-wrap" data-reveal>
+    <div class="eyebrow">Favorites</div>
+    <h1 class="page-title">Saved sites</h1>
+    <p class="page-subtitle">Favorites are stored locally in your browser on this MVP.</p>
+  </section>
+  <section class="section">
+    <div class="grid" data-favorites-list>
+      {sites.map((site) => <SiteCard site={site} locale={locale} />)}
+    </div>
+    <div class="empty-state" data-favorites-empty hidden>
+      <p>No saved sites yet.</p>
+      <p>Open a site card and press Save to add it here.</p>
+    </div>
+  </section>
+</Layout>

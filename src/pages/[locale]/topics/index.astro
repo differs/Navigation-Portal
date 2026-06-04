@@ -1,0 +1,29 @@
+---
+import Layout from '@/components/Layout.astro';
+import TopicCard from '@/components/TopicCard.astro';
+import { localeMeta, topics } from '@/lib/data';
+import { resolveLocale } from '@/lib/i18n';
+
+export function getStaticPaths() {
+  return ['en', 'es', 'ja', 'fr'].map((locale) => ({ params: { locale } }));
+}
+
+const locale = resolveLocale(Astro.params.locale);
+const meta = localeMeta[locale];
+---
+
+<Layout locale={locale} title={`Topics - ${meta.title}`} description="Browse all topics" canonicalPath="topics">
+  <section class="page-title-wrap" data-reveal>
+    <div class="eyebrow">Topics</div>
+    <h1 class="page-title">Browse topics</h1>
+    <p class="page-subtitle">Opinionated collections for discovery and editorial curation.</p>
+  </section>
+  <section class="section">
+    <div class="grid topics-grid">
+      {topics.map((topic) => (
+        <TopicCard topic={topic} locale={locale} />
+      ))}
+    </div>
+  </section>
+</Layout>
+

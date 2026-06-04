@@ -1,0 +1,82 @@
+---
+import { localePath } from '@/lib/i18n';
+import type { Locale, SiteRecord } from '@/lib/data';
+
+const { site, locale, related = false } = Astro.props as {
+  site: SiteRecord;
+  locale: Locale;
+  related?: boolean;
+};
+const localized = site.locales[locale];
+const searchKeywords = [
+  localized.name,
+  localized.description,
+  localized.why,
+  site.id,
+  site.slug,
+  ...site.tags,
+  ...site.supportedLanguages,
+  ...site.supportedRegions,
+  ...Object.values(site.locales).flatMap((entry) => [entry.name, entry.description, entry.why, ...entry.aliases]),
+].join(' ');
+---
+
+<article
+  class:list={['site-card', related && 'related']}
+  data-site-id={site.id}
+  data-search-item
+  data-kind="site"
+  data-search-keywords={searchKeywords}
+  data-title={localized.name}
+  data-subtitle={localized.description}
+  data-tags={site.tags.join(' ')}
+  data-reveal
+  data-favorite-target={site.id}
+  data-recent-entry={site.id}
+  data-recent-target={site.id}
+>
+  <div class="site-top">
+    <div class="site-brand">
+      <div class="site-icon" aria-hidden="true">{site.id.slice(0, 2).toUpperCase()}</div>
+      <div>
+        <h3 class="site-title">{localized.name}</h3>
+        <div class="site-domain">{new URL(site.url).hostname}</div>
+      </div>
+    </div>
+    <span class:list={['badge', site.featured && 'good', site.pricing === 'paid' && 'warn']}>{site.pricing}</span>
+  </div>
+
+  <p class="site-desc">{localized.description}</p>
+
+  <div class="site-tags">
+    {site.supportedLanguages.map((language) => (
+      <span class="badge">{language}</span>
+    ))}
+    {site.supportedRegions.slice(0, 1).map((region) => (
+      <span class="badge">{region}</span>
+    ))}
+    {site.tags.slice(0, 2).map((tag) => (
+      <span class="badge">{tag}</span>
+    ))}
+  </div>
+
+  <div class="site-footer">
+    <a class="site-link" href={site.url} target="_blank" rel="noreferrer">
+      Open site
+    </a>
+    <a class="site-link" href={localePath(locale, `sites/${site.slug}`)}>
+      Details
+    </a>
+    <button
+      class="control"
+      type="button"
+      data-favorite-button
+      data-site-id={site.id}
+      data-site-name={localized.name}
+      aria-label={`Save ${localized.name}`}
+      aria-pressed="false"
+    >
+      Save
+    </button>
+  </div>
+</article>
